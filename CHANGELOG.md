@@ -20,8 +20,9 @@ All notable changes to `qwen3.8-flash-next-r9700-radiance` (fork of [StillDeadco
   - Normalized `AV_PIX_FMT_YUVJ{420,422,444,440}P→YUV*` before `sws_getCachedContext()` in `to_packed()`.
   - Added `RADIANCE_MEDIA_DECODE_CACHE=1` LRU `DecodeCache` (`kMaxEntries=32`, `kMaxBytes=64 MiB`, `kMaxRawBytes=8 MiB`) for decoded image `Item`s.
   - Enabled `RAD_HAVE_VISION_DIGEST=1` (optional `OpenSSL::Crypto` + built-in SHA-256) request-scoped `VisionCache` (`max_entries=128`) generalized for untyped single-segment image towers.
-- **Docker Build Hygiene (`4401fdc6` — `.dockerignore`) & Standardized Docs/Charts:**
+- **Docker Build Hygiene (`4401fdc6`), Dashboard Digest Sync (`d631d8f7`) & Standardized Docs/Charts:**
   - Excluded `target`, `docs`, `charts`, `assets`, and chart scripts from the Docker build context.
+  - Re-synced `core/server/dashboard_page.h` (`kPageSources = b3af5af4e2f7`), `dashboard/THIRD-PARTY-LICENSES.txt` (`shadcn 4.24.1`), and `tests/ARTIFACTS` after Dependabot PRs #1/#2 so `dashboard_page` and `artifact_sums` pass.
   - Added `scripts/gen_qwen38_charts.py` and dark-theme SVGs under `docs/charts/` (`decode_progression.svg`, `prefill_512k_scaling.svg`, `vram_host_budget_512k.svg`) with Track-4 pending markers.
   - Standardized `README.md` with patch catalog (`v1.0.0 -> v3.1.0`), `srv02` hardware & `CpuLevel` dispatch table, `Dockerfile` `ENV` defaults, API/Hermes switching guide, and removed trailing upstream boilerplate.
 
