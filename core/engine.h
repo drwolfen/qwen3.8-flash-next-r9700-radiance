@@ -63,6 +63,7 @@ void sweep_buffers_trim();
 
 class Kld;
 class StallWatch;
+namespace ds41vision { class Cache; }
 namespace gen { class Driver; class AudioDriver; class VideoDriver; class ShapeDriver; struct IPassDriver; }
 namespace server { class Sink; class Front; class Server; }
 struct TierPump;
@@ -1106,6 +1107,7 @@ private:
      * inside one. */
     int  run_encodes();
     int32_t enc_step_ = 0;
+    std::shared_ptr<ds41vision::Cache> vision_cache_;  /* owned by this model, used by the step thread */
     void drain_completed();
     /* Terminal ids drain_completed() took, reused so steady state allocates nothing. */
     std::vector<uint64_t> done_;

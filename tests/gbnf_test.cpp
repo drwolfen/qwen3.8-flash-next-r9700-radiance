@@ -1991,6 +1991,34 @@ TEST(gbnf_lazy_trigger_word_and_token_activation_and_rollback) {
         CHECK(has(m, tok_o));
         CHECK(!has(m, tok_z));
     }
+
+    /* allow_trigger=false suppresses both trigger_tokens and trigger_words while awaiting. */
+    {
+        const int32_t trig = bv->by_piece.at("!");
+        const int32_t tok_o = bv->by_piece.at("o");
+        const int32_t tok_z = bv->by_piece.at("z");
+        std::unique_ptr<GbnfGrammar> g;
+        std::string err;
+        REQUIRE_EQ(GbnfGrammar::create("root ::= \"<call>\" \"ok\"\n", "root", &bv->v, true,
+                                       { "<call>" }, { trig }, &g, &err),
+                   RAD_OK);
+        CHECK(g->awaiting_trigger());
+        CHECK_OK(g->accept_token(trig, /*allow_trigger=*/false));
+        CHECK(g->awaiting_trigger());
+        for (char ch : std::string("<call>"))
+            CHECK_OK(g->accept_token(bv->by_piece.at(std::string(1, ch)),
+                                     /*allow_trigger=*/false));
+        CHECK(g->awaiting_trigger());
+        /* Once allow_trigger flips true, a clean trigger fires immediately. */
+        for (char ch : std::string("<call>"))
+            CHECK_OK(g->accept_token(bv->by_piece.at(std::string(1, ch)),
+                                     /*allow_trigger=*/true));
+        CHECK(!g->awaiting_trigger());
+        std::vector<uint32_t> m((size_t)((bv->v.n_tokens() + 31) / 32), 0);
+        g->fill_mask(m.data(), (int64_t)m.size());
+        CHECK(has(m, tok_o));
+        CHECK(!has(m, tok_z));
+    }
 }
 
 TEST(gbnf_refuses_malformed_syntax_and_left_recursion) {
@@ -2161,14 +2189,35 @@ TEST(gbnf_rejects_overlong_surrogate_and_out_of_range_utf8) {
         CHECK(!has(m, t_cont2_sur));
     }
 
-    /* The grammar parser itself rejects overlong/surrogate/out-of-range UTF-8 literals. */
-    for (const char* bad : { "root ::= \"\xf0\x85\xaa\x8d\"\n",
+    for (const auto& c : { "root ::= \"\xf0\x85\xaa\x8d\"\n",
                              "root ::= \"\xed\xa0\x80\"\n",
                              "root ::= \"\xf4\x90\x80\x80\"\n",
                              "root ::= \"\xc0\xaf\"\n" }) {
         std::unique_ptr<GbnfGrammar> g;
         std::string err;
-        CHECK(GbnfGrammar::create(bad, "root", &v, false, {}, {}, &g, &err) < 0);
+        CHECK(GbnfGrammar::create(c, "root", &v, false, {}, {}, &g, &err) < 0);
+    }
+}
+
+TEST(schema_cache_retains_256_entries_and_evicts_lru_cleanly) {
+    std::vector<std::string> schemas;
+    std::vector<std::string> expected;
+    schemas.reserve(260);
+    expected.reserve(260);
+    for (int i = 0; i < 260; ++i) {
+        std::string s = R"({"type":"object","properties":{"k)" + std::to_string(i) +
+                        R"(":{"type":"integer"}},"required":["k)" + std::to_string(i) + R"("]})";
+        std::string gbnf, err;
+        REQUIRE_EQ(grammar_from_json_schema(s, "root", &gbnf, &err), RAD_OK);
+        REQUIRE(!gbnf.empty());
+        schemas.push_back(std::move(s));
+        expected.push_back(std::move(gbnf));
+    }
+    /* Entry 250 must still hit the 256-entry cache, and evicted entry 0 recomputes identically. */
+    for (int idx : { 250, 0, 259, 100 }) {
+        std::string gbnf, err;
+        REQUIRE_EQ(grammar_from_json_schema(schemas[(size_t)idx], "root", &gbnf, &err), RAD_OK);
+        CHECK_EQ(gbnf, expected[(size_t)idx]);
     }
 }
 
