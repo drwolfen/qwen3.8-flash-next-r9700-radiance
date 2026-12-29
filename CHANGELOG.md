@@ -1,6 +1,33 @@
 # Changelog
 
-All notable changes to `qwen3.8-flash-next-r9700-radiance` (fork of [StillDeadcode/radiance](https://codeberg.org/StillDeadcode/radiance) `v2.6.0` tuned for dual AMD Radeon AI PRO R9700 `gfx1201` + dual Xeon AVX-512 hosts serving **Qwen3.8-Flash-Next Uncensored IQR-V4**).
+All notable changes to `qwen3.8-flash-next-r9700-radiance` (fork of [StillDeadcode/radiance](https://codeberg.org/StillDeadcode/radiance) `v2.6.0` tuned for dual AMD Radeon AI PRO R9700 `gfx1201` + dual Intel Xeon Platinum 8160 AVX-512 hosts serving **Qwen3.8-Flash-Next Uncensored IQR-V4**).
+
+## [v3.1.0] - 2026-12-29
+
+### Added & Changed (Cross-Engine Backports — Track-4 GPU Verification Pending)
+- **Thinking & Sampler Safety (`f606d246` — `crates/rad-sample/src/{lib,sampler}.rs`, `core/sample/{sample_rust_ffi.h,sampler.h,sampler.cpp}`, `tests/sample_test.cpp`):**
+  - Added `effective_thinking_budget()` (`RADIANCE_THINK_MAX_FRAC=0.75`, clamped to `0.95`, applied when `max_tokens >= 128`).
+  - Added `Sampler::attach_vocab()` think-boundary piece flags (`rad_rust_sampler_is_think_boundary_piece`), `think_freeze` / `dry_floor` FFI, `accept_think` tracking, and draft-walk enforcement.
+  - Added `RADIANCE_DRY_RESET_ON_THINK_CLOSE=1`, `RADIANCE_THINK_SOFT_CLOSE_FRAC=0.65`, `RADIANCE_THINK_HESITATION_MAX_NGRAM_REPEAT=3`, and `RADIANCE_THINK_HESITATION_MIN_TOK=384` defaults in `Dockerfile`.
+- **Runtime & THP `prefault()` Hardening (`f606d246` — `core/runtime/ctx.h`, `core/device/aql.cpp`):**
+  - Guarded `Ctx::ct_on()` with `!staging_`.
+  - Updated `prefault()` to spawn all workers behind an `std::atomic<bool> go` launch barrier before entering `MADV_POPULATE_WRITE`, chunking at `64 MiB` (`kChunk = 64 << 20`) to eliminate `mmap_lock` convoying during THP direct compaction.
+- **Grammar Trigger Deferral & `O(1)` Schema LRU (`f606d246` — `core/sample/{gbnf,grammar}.{h,cpp}`, `core/sample/sampler.cpp`, `tests/gbnf_test.cpp`):**
+  - Added `allow_trigger` to `GbnfGrammar::accept_token()` / `GrammarBackend::accept_token()` so lazy grammars ignore tokens inside `<think>`.
+  - Raised `GbnfProgram::kMaxMasks` from `512` to `4096`.
+  - Replaced `SchemaCache` with bounded `O(1)` LRU (`std::unordered_map` + `std::list`, `kMaxEntries=256`, `kMaxBytes=64 MiB`, strong exception safety).
+- **Vision `DecodeCache`, `swscaler` Fix & SHA-256 `VisionCache` (`f606d246` — `core/mm/{media,processor}.cpp`, `core/{engine.h,engine_mm.cpp}`, `core/{transport_scope,vision_tag,vision_cache}.h`, `core/server/{request_scope.h,http.cpp,server.h,server.cpp}`, `core/CMakeLists.txt`, `tests/vision_cache_test.cpp`):**
+  - Normalized `AV_PIX_FMT_YUVJ{420,422,444,440}P→YUV*` before `sws_getCachedContext()` in `to_packed()`.
+  - Added `RADIANCE_MEDIA_DECODE_CACHE=1` LRU `DecodeCache` (`kMaxEntries=32`, `kMaxBytes=64 MiB`, `kMaxRawBytes=8 MiB`) for decoded image `Item`s.
+  - Enabled `RAD_HAVE_VISION_DIGEST=1` (optional `OpenSSL::Crypto` + built-in SHA-256) request-scoped `VisionCache` (`max_entries=128`) generalized for untyped single-segment image towers.
+- **Docker Build Hygiene (`4401fdc6` — `.dockerignore`) & Standardized Docs/Charts:**
+  - Excluded `target`, `docs`, `charts`, `assets`, and chart scripts from the Docker build context.
+  - Added `scripts/gen_qwen38_charts.py` and dark-theme SVGs under `docs/charts/` (`decode_progression.svg`, `prefill_512k_scaling.svg`, `vram_host_budget_512k.svg`) with Track-4 pending markers.
+  - Standardized `README.md` with patch catalog (`v1.0.0 -> v3.1.0`), `srv02` hardware & `CpuLevel` dispatch table, `Dockerfile` `ENV` defaults, API/Hermes switching guide, and removed trailing upstream boilerplate.
+
+### Verified (`v3.1.0` Offline Gates) vs. Pending (Track-4)
+- **Offline Gates Passed (`f606d246`):** `222/222` Rust workspace tests, `vision_cache_test` `8/8`, `sample_test` `135/135`, `server_test` `221/221`, `gbnf_test` `34/34`.
+- **Track-4 Pending:** Docker image rebuild (`qwen38-radiance:v3.1.0` & `ghcr.io/drwolfen/qwen3.8-flash-next-r9700-radiance:v3.1.0`), live dual-R9700 GPU verification, and throughput re-benchmarks.
 
 ## [v3.0.0] - 2026-12-09
 

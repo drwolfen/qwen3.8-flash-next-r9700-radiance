@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="1120" height="520" rx="12" fill="#0d1117"/>
+  <rect x="16" y="16" width="1088" height="488" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="42" y="54" fill="#e6edf3" font-size="20.5" font-weight="700">Qwen3.8-Flash-Next 512K Memory Placement Budget (113.32 GiB RAD2 IQR-V4)</text>
+  <text x="42" y="77" fill="#8b949e" font-size="12.0">Dual R9700 (31.86 GiB/card, 28.35 GiB claimable) + NUMA-0 Host RAM | expert_tiered + YaRN-2x 512K (max-num-seqs: 2)</text>
+  <text x="46" y="114" fill="#e6edf3" font-size="13.2" font-weight="700">1. Per-Card R9700 VRAM Allocation (31.86 GiB physical / 28.35 GiB claimable / 25.99 GiB elastic)</text>
+  <rect x="46.00" y="128" width="592.52" height="44" rx="4" fill="#3fb950" opacity="0.93"/>
+  <text x="343.01" y="147" fill="#0d1117" font-size="10.8" font-weight="700" text-anchor="middle">18.41 GiB (71% elastic)</text>
+  <text x="343.01" y="162" fill="#0d1117" font-size="9.0" font-weight="600" text-anchor="middle">VRAM Experts (base)</text>
+  <rect x="640.02" y="128" width="243.08" height="44" rx="4" fill="#58a6ff" opacity="0.93"/>
+  <text x="762.31" y="147" fill="#e6edf3" font-size="10.8" font-weight="700" text-anchor="middle">7.58 GiB</text>
+  <text x="762.31" y="162" fill="#e6edf3" font-size="9.0" font-weight="600" text-anchor="middle">QSA i8 KV (2x 512K)</text>
+  <rect x="884.60" y="128" width="74.65" height="44" rx="4" fill="#39c5cf" opacity="0.93"/>
+  <text x="922.67" y="147" fill="#0d1117" font-size="9.4" font-weight="700" text-anchor="middle">2.36 GiB</text>
+  <text x="922.67" y="162" fill="#0d1117" font-size="8.2" font-weight="600" text-anchor="middle">Non-elastic*</text>
+  <rect x="960.75" y="128" width="111.75" height="44" rx="4" fill="#484f58" opacity="0.93"/>
+  <text x="1017.37" y="147" fill="#e6edf3" font-size="10.8" font-weight="700" text-anchor="middle">3.51 GiB</text>
+  <text x="1017.37" y="162" fill="#e6edf3" font-size="9.0" font-weight="600" text-anchor="middle">Headroom / Driver</text>
+  <line x1="46" y1="180" x2="882.6" y2="180" stroke="#d29922" stroke-width="1.3"/>
+  <line x1="46" y1="176" x2="46" y2="184" stroke="#d29922" stroke-width="1.3"/>
+  <line x1="882.6" y1="176" x2="882.6" y2="184" stroke="#d29922" stroke-width="1.3"/>
+  <text x="465.3" y="195" fill="#d29922" font-size="9.8" font-weight="600" text-anchor="middle">Elastic Pool 25.99 GiB/card — idle QSA i8 KV lends up to 7.36 GiB/card to routed experts</text>
+  <text x="1074.0" y="195" fill="#8b949e" font-size="9.2" text-anchor="end">*incl. 220.78 MiB GDN f32 state + runtime</text>
+  <text x="46" y="232" fill="#e6edf3" font-size="13.2" font-weight="700">2. Host RAM Active Tier &amp; Caches (51.78 GiB committed on 750 GiB DDR4, NUMA-0 2 MiB THP)</text>
+  <rect x="46.00" y="246" width="633.80" height="44" rx="4" fill="#58a6ff" opacity="0.93"/>
+  <text x="363.65" y="265" fill="#e6edf3" font-size="10.8" font-weight="700" text-anchor="middle">32.00 GiB — 569,624 entries (~2.28M tok)</text>
+  <text x="363.65" y="280" fill="#e6edf3" font-size="9.0" font-weight="600" text-anchor="middle">Prefix Cache (569,624 entries)</text>
+  <rect x="681.30" y="246" width="251.23" height="44" rx="4" fill="#3fb950" opacity="0.93"/>
+  <text x="807.67" y="265" fill="#0d1117" font-size="10.8" font-weight="700" text-anchor="middle">12.73 GiB</text>
+  <text x="807.67" y="280" fill="#0d1117" font-size="9.0" font-weight="600" text-anchor="middle">Active Host Pool (experts + dense)</text>
+  <rect x="934.03" y="246" width="138.47" height="44" rx="4" fill="#bc8cff" opacity="0.93"/>
+  <text x="1004.02" y="265" fill="#e6edf3" font-size="10.8" font-weight="700" text-anchor="middle">7.05 GiB</text>
+  <text x="1004.02" y="280" fill="#e6edf3" font-size="9.0" font-weight="600" text-anchor="middle">Checkpoints (64 slots)</text>
+  <rect x="46" y="314" width="502" height="158" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="64" y="338" fill="#3fb950" font-size="11.8" font-weight="700">GPU Tier Ledger (2x AMD Radeon AI PRO R9700, gfx1201)</text>
+  <line x1="62" y1="347" x2="532" y2="347" stroke="#30363d" stroke-width="1"/>
+  <text x="64" y="368" fill="#8b949e" font-size="10.0">Claimable / Elastic VRAM</text>
+  <text x="530" y="368" fill="#e6edf3" font-size="10.0" font-weight="700" text-anchor="end">28.35 GiB / 25.99 GiB per card</text>
+  <text x="64" y="389" fill="#8b949e" font-size="10.0">vram_weights (rank 0)</text>
+  <text x="530" y="389" fill="#e6edf3" font-size="10.0" font-weight="700" text-anchor="end">20.77 GiB (20.14 GiB tier, 47.68 GiB map)</text>
+  <text x="64" y="410" fill="#8b949e" font-size="10.0">VRAM Routed Experts</text>
+  <text x="530" y="410" fill="#e6edf3" font-size="10.0" font-weight="700" text-anchor="end">18.41 GiB/card base (+up to 7.36 GiB lent)</text>
+  <text x="64" y="431" fill="#8b949e" font-size="10.0">QSA Paged KV Cache (i8)</text>
+  <text x="530" y="431" fill="#e6edf3" font-size="10.0" font-weight="700" text-anchor="end">7.58 GiB/card = 1,048,604 tok (2x 512K)</text>
+  <text x="64" y="452" fill="#8b949e" font-size="10.0">GDN Recurrent State (f32)</text>
+  <text x="530" y="452" fill="#e6edf3" font-size="10.0" font-weight="700" text-anchor="end">220.78 MiB/card (exact f32)</text>
+  <rect x="572" y="314" width="502" height="158" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="590" y="338" fill="#58a6ff" font-size="11.8" font-weight="700">Host RAM &amp; RAD2 Model Ledger (srv02, 750 GiB DDR4)</text>
+  <line x1="588" y1="347" x2="1058" y2="347" stroke="#30363d" stroke-width="1"/>
+  <text x="590" y="368" fill="#8b949e" font-size="10.0">RAD2 Container (IQR-V4)</text>
+  <text x="1056" y="368" fill="#e6edf3" font-size="10.0" font-weight="700" text-anchor="end">113.32 GiB (48L, 512E top-10 + 1 shared)</text>
+  <text x="590" y="389" fill="#8b949e" font-size="10.0">Host RAM Active Pool</text>
+  <text x="1056" y="389" fill="#e6edf3" font-size="10.0" font-weight="700" text-anchor="end">12.73 GiB (1.43 fixed + 10.73-11.31 exp)</text>
+  <text x="590" y="410" fill="#8b949e" font-size="10.0">Host Prefix Cache</text>
+  <text x="1056" y="410" fill="#e6edf3" font-size="10.0" font-weight="700" text-anchor="end">32.00 GiB (569,624 entries / ~4.35x 512K)</text>
+  <text x="590" y="431" fill="#8b949e" font-size="10.0">Checkpoint Slots</text>
+  <text x="1056" y="431" fill="#e6edf3" font-size="10.0" font-weight="700" text-anchor="end">7.05 GiB (64 slots x 112.73 MiB)</text>
+  <text x="590" y="452" fill="#8b949e" font-size="10.0">RAM-Offloaded Dense</text>
+  <text x="1056" y="452" fill="#e6edf3" font-size="10.0" font-weight="700" text-anchor="end">embedding + vision + ngram (NUMA-0 THP)</text>
+  <text x="46" y="492" fill="#8b949e" font-size="9.6">deploy/qwen38-radiance/radiance.yaml: tp: 2, tp-wire: exact, host-pool-mib: 65536, prefix-cache-mib: 32768, checkpoint-slots: 64, rope-scaling: yarn:2 (524,288 ctx).</text>
+</svg>
