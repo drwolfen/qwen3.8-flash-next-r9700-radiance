@@ -1,5 +1,5 @@
 [Unit]
-Description=Radiance Server (Qwen3.8-Flash-Next Uncensored IQR-V4 + MTP-3, 512K ctx (YaRN 2x), Dual R9700 gfx1201 v3.0.0)
+Description=Radiance Server (Qwen3.8-Flash-Next Uncensored IQR-V4 + MTP-3, 512K ctx (YaRN 2x), Dual R9700 gfx1201 v3.1.0)
 After=network.target
 
 [Service]
@@ -20,9 +20,12 @@ ExecStart=/usr/bin/docker run --name qwen38-radiance \
     -e RADIANCE_SPEC_RECOVERY_V2=1 \
     -e RADIANCE_QSA_SCORE_NT=0 \
     -e RADIANCE_KFD_PREFLIGHT=1 \
+    -e RADIANCE_THINK_MAX_FRAC=0.75 \
+    -e RADIANCE_THINK_HESITATION_MAX_NGRAM_REPEAT=3 \
+    -e RADIANCE_DRY_RESET_ON_THINK_CLOSE=1 \
     -p 8000:8000 \
     -v /path/to/radiance-qwen38-next-uncensored-iqr-v4:/models \
-    ghcr.io/drwolfen/qwen3.8-flash-next-r9700-radiance:v3.0.0 \
+    ghcr.io/drwolfen/qwen3.8-flash-next-r9700-radiance:v3.1.0 \
     --config /models/radiance.yaml
 ExecStop=/usr/bin/docker stop -t 45 qwen38-radiance
 Restart=always

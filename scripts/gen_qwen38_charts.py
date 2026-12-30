@@ -57,7 +57,7 @@ def chart_decode_progression() -> Path:
         w,
         h,
         "Qwen3.8-Flash-Next IQR-V4 Decode Throughput (Dual R9700 gfx1201)",
-        "Verified v3.0.0: 200K/seqs=8 vs 512K YaRN-2x/seqs=2 multi-turn | v3.1.0* Track-4 GPU pending (no fabricated tok/s) | Higher is better ↑",
+        "Verified v3.0.0 (200K/seqs=8 & 512K/seqs=2) + v3.1.0 Track-4 Verified (c1 191.1, c2 300.9 agg / 320.8 sum) | Higher is better ↑",
     )
 
     x0, y0, pw, ph = 86, 132, 680, 300
@@ -136,45 +136,51 @@ def chart_decode_progression() -> Path:
     s.append(f'  <text x="{x0 + 380}" y="{y0 + 18}" fill="{GREEN}" font-size="10.2" font-weight="600" text-anchor="middle">95.81 s cold load</text>')
     s.append(f'  <text x="{x0 + 380}" y="{y0 + 33}" fill="{MUTED}" font-size="9.2" text-anchor="middle">0 warnings / errors</text>')
 
-    # Dashed v3.1.0* Track-4 pending slot (NO fabricated tok/s)
-    px = x0 + 506
-    pw_slot = 160
-    s.append(
-        f'  <rect x="{px}" y="{y0 + 14}" width="{pw_slot}" height="{ph - 14}" rx="8" '
-        f'fill="#211d12" stroke="{AMBER}" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.95"/>'
-    )
-    scx = px + pw_slot / 2
-    slot_lines = [
-        ("Track-4 GPU", 11.2, AMBER, "700"),
-        ("pending", 11.2, AMBER, "700"),
-        ("DecodeCache /", 9.6, TEXT, "600"),
-        ("VisionCache", 9.6, TEXT, "600"),
-        ("THINK_MAX_FRAC=0.75", 8.9, TEAL, "600"),
-        ("hes=3@384", 9.1, TEAL, "600"),
-        ("ct_on() guard", 9.1, PURPLE, "600"),
-        ("O(1) SchemaCache", 9.1, BLUE, "600"),
-        ("No fabricated tok/s", 8.8, MUTED, "400"),
+    # v3.1.0 Track-4 Verified bars (bench_track4.py SSE c=1 / c=2)
+    t4_x = x0 + 586
+    t4_bars = [
+        ("c=2 agg", 300.90, GREEN, "300.9"),
+        ("c=2 sum", 320.83, TEAL, "320.8"),
+        ("c=1 med", 191.10, BLUE, "191.1"),
     ]
-    sy = y0 + 62
-    for txt, fsz, col, fw in slot_lines:
-        s.append(f'  <text x="{scx}" y="{sy}" fill="{col}" font-size="{fsz}" font-weight="{fw}" text-anchor="middle">{html.escape(txt)}</text>')
-        sy += 23
-    s.append(f'  <text x="{scx}" y="{baseline_y + 34}" fill="{AMBER}" font-size="11.8" font-weight="700" text-anchor="middle">v3.1.0*</text>')
-    s.append(f'  <text x="{scx}" y="{baseline_y + 49}" fill="{MUTED}" font-size="9.8" text-anchor="middle">commit f606d246</text>')
+    t4_total_w = len(t4_bars) * bar_w + (len(t4_bars) - 1) * gap
+    s.append(
+        f'  <rect x="{x0 + 494}" y="{y0 - 6}" width="184" height="{ph + 10}" rx="8" '
+        f'fill="#172b20" stroke="{GREEN}" stroke-width="1.1" opacity="0.55"/>'
+    )
+    t4_gx = t4_x - t4_total_w / 2
+    for i, (lbl, val, col, val_txt) in enumerate(t4_bars):
+        bh = (val / ymax) * ph
+        bx = t4_gx + i * (bar_w + gap)
+        by = baseline_y - bh
+        assert_bar_baseline(by, bh, baseline_y)
+        s.append(f'  <rect x="{bx:.2f}" y="{by:.2f}" width="{bar_w:.1f}" height="{bh:.2f}" rx="3" fill="{col}" opacity="0.93"/>')
+        s.append(
+            f'  <text x="{bx + bar_w / 2:.2f}" y="{by - 6:.2f}" fill="{TEXT}" font-size="9.0" '
+            f'font-weight="700" text-anchor="middle">{val_txt}</text>'
+        )
+        s.append(
+            f'  <text x="{bx + bar_w / 2:.2f}" y="{baseline_y + 15}" fill="{MUTED}" font-size="8.6" '
+            f'text-anchor="middle">{html.escape(lbl)}</text>'
+        )
+    s.append(f'  <text x="{t4_x}" y="{y0 + 18}" fill="{GREEN}" font-size="10.2" font-weight="700" text-anchor="middle">39.1 s cold load</text>')
+    s.append(f'  <text x="{t4_x}" y="{y0 + 33}" fill="{MUTED}" font-size="9.0" text-anchor="middle">Vision 0.30/0.29 s (0 sws)</text>')
+    s.append(f'  <text x="{t4_x}" y="{baseline_y + 34}" fill="{GREEN}" font-size="11.8" font-weight="700" text-anchor="middle">v3.1.0 — Track-4</text>')
+    s.append(f'  <text x="{t4_x}" y="{baseline_y + 49}" fill="{MUTED}" font-size="9.8" text-anchor="middle">f606d246 · KFD=0</text>')
 
     # Right telemetry panel
     rx, ry, rw, rh = 800, 126, 278, 340
     s.append(f'  <rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="8" fill="{BG}" stroke="{GRID}" stroke-width="1"/>')
-    s.append(f'  <text x="{rx + 18}" y="{ry + 28}" fill="{TEXT}" font-size="12.5" font-weight="700">Verified v3.0.0 Telemetry</text>')
+    s.append(f'  <text x="{rx + 18}" y="{ry + 28}" fill="{TEXT}" font-size="12.5" font-weight="700">Verified v3.0 &amp; v3.1 Telemetry</text>')
     s.append(f'  <line x1="{rx + 16}" y1="{ry + 38}" x2="{rx + rw - 16}" y2="{ry + 38}" stroke="{GRID}" stroke-width="1"/>')
 
     tel_rows = [
-        ("cardclock eng", "215.9 tok/s", TEAL),
-        ("Step latency", "10.81 ms/step", BLUE),
-        ("MTP accept rate", "0.498", GREEN),
-        ("R9700 clocks", "3101 / 3105 MHz", TEXT),
-        ("Power cap / UV", "235 W / -70 mV", TEXT),
-        ("512K cold load", "95.81 s", GREEN),
+        ("v3.0 cardclock eng", "215.9 tok/s", TEAL),
+        ("v3.0 MTP accept rate", "0.498 (10.81 ms)", BLUE),
+        ("v3.1 T4 c=1 / c=2", "191.1 / 300.9 tok/s", GREEN),
+        ("v3.1 T4 30.1K pp", "4,638.0 (0.415s warm)", GREEN),
+        ("v3.1 VisionCache", "3.34 MB (0 sws)", TEXT),
+        ("v3.1 THINK_MAX_FRAC", "0.75 (193/256)", AMBER),
     ]
     ty = ry + 62
     for k, v, col in tel_rows:
@@ -183,9 +189,9 @@ def chart_decode_progression() -> Path:
         ty += 25
 
     s.append(f'  <line x1="{rx + 16}" y1="{ry + 210}" x2="{rx + rw - 16}" y2="{ry + 210}" stroke="{GRID}" stroke-width="1"/>')
-    s.append(f'  <text x="{rx + 18}" y="{ry + 232}" fill="{AMBER}" font-size="11.5" font-weight="700">v3.1.0* Offline Gates (f606d246)</text>')
+    s.append(f'  <text x="{rx + 18}" y="{ry + 232}" fill="{GREEN}" font-size="11.5" font-weight="700">v3.1.0 Verified Gates (f606d246)</text>')
     gate_rows = [
-        ("Rust workspace", "222 / 222 PASS"),
+        ("Rust / hostbench", "222/222 · 2.15 s PASS"),
         ("vision_cache_test", "8 / 8 PASS"),
         ("sample_test", "135 / 135 PASS"),
         ("server_test", "221 / 221 PASS"),
@@ -199,11 +205,10 @@ def chart_decode_progression() -> Path:
 
     # Legend
     legend = [
-        ("c=4 aggregate / live high", GREEN),
+        ("c=4 / c=2 agg / live high", GREEN),
         ("c=1 / live low", BLUE),
-        ("cardclock eng", TEAL),
+        ("cardclock / c=2 sum", TEAL),
         ("c=4 per-stream", PURPLE),
-        ("v3.1.0* pending slot", AMBER),
     ]
     lx = 86
     for lbl, col in legend:
@@ -213,7 +218,7 @@ def chart_decode_progression() -> Path:
 
     s.append(
         f'  <text x="86" y="532" fill="{MUTED}" font-size="9.6">'
-        f'Source: verified v3.0.0 runs on srv02 (2x Xeon Platinum 8160, 750 GiB DDR4, 2x R9700 gfx1201, tp-wire: exact, state-cache-dtype: f32).</text>'
+        f'Source: verified v3.0.0 &amp; v3.1.0 Track-4 runs on srv02 (2x Xeon Platinum 8160, 2x R9700 gfx1201, tp-wire: exact, state: f32, kv: i8).</text>'
     )
     return write_svg("decode_progression.svg", s)
 
@@ -223,8 +228,8 @@ def chart_prefill_512k_scaling() -> Path:
     s = svg_header(
         w,
         h,
-        "Cold Prefill Scaling (200K/seqs=8) & Warm 512K Prefix-Cache TTFT",
-        "Verified v3.0.0 exact TP wire (Dual R9700 gfx1201, 235 W) | v3.1.0* adds prefault() barrier & 64 MiB chunking (Track-4 pending)",
+        "Cold Prefill Scaling (v3.0 & v3.1 Track-4) & Warm 512K Prefix-Cache TTFT",
+        "Exact TP wire (Dual R9700 gfx1201, 235 W) | v3.1.0 Track-4 30.1K: 4,638.0 tok/s cold, 0.415 s warm (needle PASS)",
     )
 
     # Left panel: Cold prefill tok/s (higher ↑)
@@ -244,7 +249,8 @@ def chart_prefill_512k_scaling() -> Path:
     p_bars = [
         ("4K ctx", "v3.0.0", 3636.3, BLUE),
         ("16K ctx", "v3.0.0", 4122.0, TEAL),
-        ("64K ctx", "v3.0.0", 4178.9, GREEN),
+        ("64K ctx", "v3.0.0", 4178.9, PURPLE),
+        ("30.1K ctx", "v3.1.0 T4", 4638.0, GREEN),
     ]
     slot_w = lpw / 4.0
     bw = 54.0
@@ -255,34 +261,16 @@ def chart_prefill_512k_scaling() -> Path:
         by = baseline_y - bh
         assert_bar_baseline(by, bh, baseline_y)
         s.append(f'  <rect x="{bx:.2f}" y="{by:.2f}" width="{bw:.1f}" height="{bh:.2f}" rx="4" fill="{col}" opacity="0.93"/>')
-        s.append(f'  <text x="{cx:.2f}" y="{by - 7:.2f}" fill="{TEXT}" font-size="10.5" font-weight="700" text-anchor="middle">{val:,.1f}</text>')
-        s.append(f'  <text x="{cx:.2f}" y="{baseline_y + 19}" fill="{TEXT}" font-size="10.8" font-weight="700" text-anchor="middle">{html.escape(lbl)}</text>')
+        s.append(f'  <text x="{cx:.2f}" y="{by - 7:.2f}" fill="{GREEN if i == 3 else TEXT}" font-size="10.5" font-weight="700" text-anchor="middle">{val:,.1f}</text>')
+        s.append(f'  <text x="{cx:.2f}" y="{baseline_y + 19}" fill="{GREEN if i == 3 else TEXT}" font-size="10.8" font-weight="700" text-anchor="middle">{html.escape(lbl)}</text>')
         s.append(f'  <text x="{cx:.2f}" y="{baseline_y + 34}" fill="{MUTED}" font-size="9.4" text-anchor="middle">{html.escape(sub)}</text>')
-
-    # v3.1.0* pending slot in left panel
-    vcx = lx0 + 3 * slot_w + slot_w / 2
-    s.append(
-        f'  <rect x="{vcx - 49:.1f}" y="{ly0 + 18}" width="98" height="{ph - 18}" rx="7" '
-        f'fill="#211d12" stroke="{AMBER}" stroke-width="1.3" stroke-dasharray="5,4"/>'
-    )
-    for idx, (t, fsz, col, fw) in enumerate([
-        ("Track-4", 10.0, AMBER, "700"),
-        ("pending", 10.0, AMBER, "700"),
-        ("prefault()", 8.8, TEAL, "600"),
-        ("barrier", 8.8, TEAL, "600"),
-        ("64 MiB", 8.8, TEXT, "600"),
-        ("chunking", 8.8, TEXT, "600"),
-    ]):
-        s.append(f'  <text x="{vcx:.1f}" y="{ly0 + 78 + idx * 20}" fill="{col}" font-size="{fsz}" font-weight="{fw}" text-anchor="middle">{html.escape(t)}</text>')
-    s.append(f'  <text x="{vcx:.1f}" y="{baseline_y + 19}" fill="{AMBER}" font-size="10.8" font-weight="700" text-anchor="middle">v3.1.0*</text>')
-    s.append(f'  <text x="{vcx:.1f}" y="{baseline_y + 34}" fill="{MUTED}" font-size="9.4" text-anchor="middle">f606d246</text>')
 
     # Right panel: Warm prefix-cache hit TTFT (lower ↓)
     rx0, ry0, rpw = 656, 136, 378
     ymax_t = 2.5
     s.append(
         f'  <text x="{rx0 + rpw / 2}" y="114" fill="{TEXT}" font-size="13.2" font-weight="700" text-anchor="middle">'
-        f'Warm 512K Prefix-Cache TTFT (s, lower ↓)</text>'
+        f'Warm Prefix-Cache TTFT (s, lower ↓)</text>'
     )
     for tick in [0.0, 0.5, 1.0, 1.5, 2.0, 2.5]:
         ty = baseline_y - (tick / ymax_t) * ph
@@ -290,11 +278,12 @@ def chart_prefill_512k_scaling() -> Path:
         s.append(f'  <text x="{rx0 - 10}" y="{ty + 4:.1f}" fill="{MUTED}" font-size="10.8" text-anchor="end">{tick:.1f}s</text>')
 
     t_bars = [
-        ("131K-135K Hit", "Live TTFT Low", 1.26, GREEN),
-        ("131K-135K Hit", "Live TTFT High", 1.92, TEAL),
+        ("30.1K v3.1 T4", "28,672 cached", 0.415, BLUE),
+        ("131K–135K v3.0", "Live TTFT Low", 1.26, GREEN),
+        ("131K–135K v3.0", "Live TTFT High", 1.92, TEAL),
     ]
-    tb_slot = rpw / 2.0
-    tb_w = 78.0
+    tb_slot = rpw / 3.0
+    tb_w = 56.0
     for i, (lbl, sub, val, col) in enumerate(t_bars):
         cx = rx0 + i * tb_slot + tb_slot / 2
         bh = (val / ymax_t) * ph
@@ -302,19 +291,19 @@ def chart_prefill_512k_scaling() -> Path:
         by = baseline_y - bh
         assert_bar_baseline(by, bh, baseline_y)
         s.append(f'  <rect x="{bx:.2f}" y="{by:.2f}" width="{tb_w:.1f}" height="{bh:.2f}" rx="4" fill="{col}" opacity="0.93"/>')
-        s.append(f'  <text x="{cx:.2f}" y="{by - 8:.2f}" fill="{TEXT}" font-size="12.0" font-weight="700" text-anchor="middle">{val:.2f} s</text>')
-        s.append(f'  <text x="{cx:.2f}" y="{baseline_y + 19}" fill="{TEXT}" font-size="10.4" font-weight="700" text-anchor="middle">{html.escape(sub)}</text>')
-        s.append(f'  <text x="{cx:.2f}" y="{baseline_y + 34}" fill="{MUTED}" font-size="9.4" text-anchor="middle">{html.escape(lbl)}</text>')
+        s.append(f'  <text x="{cx:.2f}" y="{by - 8:.2f}" fill="{TEXT}" font-size="11.2" font-weight="700" text-anchor="middle">{val:.2f} s</text>')
+        s.append(f'  <text x="{cx:.2f}" y="{baseline_y + 19}" fill="{TEXT}" font-size="9.6" font-weight="700" text-anchor="middle">{html.escape(sub)}</text>')
+        s.append(f'  <text x="{cx:.2f}" y="{baseline_y + 34}" fill="{MUTED}" font-size="8.6" text-anchor="middle">{html.escape(lbl)}</text>')
 
     # Callout footer card spanning bottom
     s.append(f'  <rect x="42" y="432" width="996" height="40" rx="6" fill="{BG}" stroke="{GRID}" stroke-width="1"/>')
     s.append(
         f'  <text x="58" y="449" fill="{TEXT}" font-size="10.0">'
-        f'Host Prefix Cache: 32.00 GiB (569,624 entries / 2,278,496 tok ≈ 4.35x 512K) persisted at /models/pcache-qwen38.bin | Cold load: 95.81 s</text>'
+        f'Host Prefix Cache: 32.00 GiB (569,624 entries / 2.28M tok ≈ 4.35x 512K) at /models/pcache-qwen38.bin | v3.1.0 boot: 39.1 s (6.59 GiB loaded in 5.7 s)</text>'
     )
     s.append(
-        f'  <text x="58" y="464" fill="{AMBER}" font-size="9.6">'
-        f'*v3.1.0 (f606d246): prefault() spawns all workers behind std::atomic&lt;bool&gt; go barrier + 64 MiB MADV_POPULATE_WRITE chunks (core/device/aql.cpp) — Track-4 pending.</text>'
+        f'  <text x="58" y="464" fill="{TEAL}" font-size="9.6">'
+        f'v3.1.0 (f606d246) Track-4 Verified: 30.1K cold pp 4,638.0 tok/s (6.494 s, needle PASS), warm 0.415 s + prefault() barrier + VisionCache 3.34 MB (0 sws).</text>'
     )
     return write_svg("prefill_512k_scaling.svg", s)
 

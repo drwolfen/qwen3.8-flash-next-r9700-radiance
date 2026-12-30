@@ -4,7 +4,7 @@ All notable changes to `qwen3.8-flash-next-r9700-radiance` (fork of [StillDeadco
 
 ## [v3.1.0] - 2026-12-29
 
-### Added & Changed (Cross-Engine Backports — Track-4 GPU Verification Pending)
+### Added & Changed (Cross-Engine Backports — Track-4 Dual-R9700 GPU Verified)
 - **Thinking & Sampler Safety (`f606d246` — `crates/rad-sample/src/{lib,sampler}.rs`, `core/sample/{sample_rust_ffi.h,sampler.h,sampler.cpp}`, `tests/sample_test.cpp`):**
   - Added `effective_thinking_budget()` (`RADIANCE_THINK_MAX_FRAC=0.75`, clamped to `0.95`, applied when `max_tokens >= 128`).
   - Added `Sampler::attach_vocab()` think-boundary piece flags (`rad_rust_sampler_is_think_boundary_piece`), `think_freeze` / `dry_floor` FFI, `accept_think` tracking, and draft-walk enforcement.
@@ -23,12 +23,12 @@ All notable changes to `qwen3.8-flash-next-r9700-radiance` (fork of [StillDeadco
 - **Docker Build Hygiene (`4401fdc6`), Dashboard Digest Sync (`d631d8f7`) & Standardized Docs/Charts:**
   - Excluded `target`, `docs`, `charts`, `assets`, and chart scripts from the Docker build context.
   - Re-synced `core/server/dashboard_page.h` (`kPageSources = b3af5af4e2f7`), `dashboard/THIRD-PARTY-LICENSES.txt` (`shadcn 4.24.1`), and `tests/ARTIFACTS` after Dependabot PRs #1/#2 so `dashboard_page` and `artifact_sums` pass.
-  - Added `scripts/gen_qwen38_charts.py` and dark-theme SVGs under `docs/charts/` (`decode_progression.svg`, `prefill_512k_scaling.svg`, `vram_host_budget_512k.svg`) with Track-4 pending markers.
+  - Added `scripts/gen_qwen38_charts.py` and dark-theme SVGs under `docs/charts/` (`decode_progression.svg`, `prefill_512k_scaling.svg`, `vram_host_budget_512k.svg`) with verified Track-4 GPU metrics.
   - Standardized `README.md` with patch catalog (`v1.0.0 -> v3.1.0`), `srv02` hardware & `CpuLevel` dispatch table, `Dockerfile` `ENV` defaults, API/Hermes switching guide, and removed trailing upstream boilerplate.
 
-### Verified (`v3.1.0` Offline Gates) vs. Pending (Track-4)
-- **Offline Gates Passed (`f606d246`):** `222/222` Rust workspace tests, `vision_cache_test` `8/8`, `sample_test` `135/135`, `server_test` `221/221`, `gbnf_test` `34/34`.
-- **Track-4 Pending:** Docker image rebuild (`qwen38-radiance:v3.1.0` & `ghcr.io/drwolfen/qwen3.8-flash-next-r9700-radiance:v3.1.0`), live dual-R9700 GPU verification, and throughput re-benchmarks.
+### Verified (`v3.1.0` Offline & Track-4 Dual-R9700 GPU on `f606d246`)
+- **Offline & Host Gates:** `222/222` Rust workspace tests, `vision_cache_test` `8/8`, `sample_test` `135/135`, `server_test` `221/221`, `gbnf_test` `34/34`, and `1/1` uncontended `hostbench_test_perf` (`2.15 s`) PASS.
+- **Track-4 Dual-R9700 GPU Verification (`qwen38-radiance:v3.1.0`):** Boot `39.1 s` (`30.71 GiB`/card, `48,640` pcache entries / `194,560` tok loaded in `5.7 s`, `7.58 GiB` KV = `1,048,604` tok), `c=1` median **`191.10 tok/s`** (`0.039–0.043 s` TTFT, `bench_track4.py` 256t SSE), `c=2` agg **`300.90 tok/s`** (`320.83 tok/s` sum stream), `30.1K` cold prefill **`4,638.0 tok/s`** (`6.494 s` cold, **`0.415 s` warm** / `28,672` cached, `needle_ok=true`), Vision `0.299 / 0.287 s` (`I vision cache reused 2 image(s), 3344104 bytes retained`, **`0` `swscaler`**), `THINK_MAX_FRAC=0.75` (`193/256` tok, `291` content chars), and `KFD=0`.
 
 ## [v3.0.0] - 2026-12-09
 
